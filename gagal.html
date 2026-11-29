@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pengiriman Gagal</title>
+  <link rel="stylesheet" href="./assets/css/reset.css">
+  <link rel="stylesheet" href="./assets/css/tokens.css">
+  <link rel="stylesheet" href="./assets/css/main.css">
+</head>
+<body>
+  <main class="page-wrapper">
+    <div class="container">
+      <section class="card state-card" aria-labelledby="error-title">
+        <div class="state-icon state-icon--danger" aria-hidden="true">!</div>
+        <h1 id="error-title" class="state-card__title">Pengiriman Data Gagal</h1>
+        <p id="error-message" class="state-card__message">
+          Terjadi gangguan koneksi atau kendala pada server saat memproses pendaftaran Anda. Data teks Anda tetap tersimpan sementara agar mudah dikirim ulang.
+        </p>
+
+        <!-- Detail Kode Galat dari sessionStorage (mwf_tx_state) -->
+        <dl id="error-summary" class="summary-list summary-list--danger" hidden></dl>
+
+        <div class="state-card__actions">
+          <a href="./index.html" class="btn btn--primary btn--block">Coba Lagi &amp; Kembali ke Formulir</a>
+        </div>
+
+        <footer class="form-footer">
+          <p id="error-contact-label" class="form-footer__hint">Butuh bantuan? Hubungi penyelenggara:</p>
+          <p id="error-contact" class="form-footer__contact"></p>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { FORM_CONFIG } from './assets/js/config.js';
+
+    const TX_STATE_KEY = 'mwf_tx_state';
+
+    function appendErrorRow(container, termText, detailText) {
+      const dt = document.createElement('dt');
+      dt.className = 'summary-list__term';
+      dt.textContent = termText;
+
+      const dd = document.createElement('dd');
+      dd.className = 'summary-list__detail';
+      dd.textContent = detailText;
+
+      container.appendChild(dt);
+      container.appendChild(dd);
+    }
+
+    function initErrorPage() {
+      const meta = FORM_CONFIG.metadata || {};
+      document.title = `Pengiriman Gagal - ${meta.title || 'Formulir'}`;
+
+      const contactEl = document.getElementById('error-contact');
+      const contactLabelEl = document.getElementById('error-contact-label');
+      if (meta.contactInfo) {
+        contactEl.textContent = meta.contactInfo;
+      } else {
+        contactLabelEl.hidden = true;
+      }
+
+      try {
+        const rawState = window.sessionStorage.getItem(TX_STATE_KEY);
+        if (rawState) {
+          window.sessionStorage.removeItem(TX_STATE_KEY);
+          const state = JSON.parse(rawState);
+
+          if (state && typeof state === 'object') {
+            if (state.userMessage) {
+              const msgEl = document.getElementById('error-message');
+              msgEl.textContent = String(state.userMessage);
+            }
+
+            const summaryEl = document.getElementById('error-summary');
+            let hasRows = false;
+
+            if (state.errorCode) {
+              appendErrorRow(summaryEl, 'Kode Referensi', String(state.errorCode));
+              hasRows = true;
+            }
+            if (state.timestamp) {
+              const formattedDate = new Date(state.timestamp).toLocaleString('id-ID', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+              });
+              appendErrorRow(summaryEl, 'Waktu Kejadian', formattedDate);
+              hasRows = true;
+            }
+
+            if (hasRows) {
+              summaryEl.hidden = false;
+            }
+          }
+        }
+      } catch {
+        // Tetap tampilkan pesan galat standar jika sessionStorage kosong
+      }
+    }
+
+    initErrorPage();
+  </script>
+</body>
+</html>
