@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pendaftaran Ditutup</title>
+  <link rel="stylesheet" href="./assets/css/reset.css">
+  <link rel="stylesheet" href="./assets/css/tokens.css">
+  <link rel="stylesheet" href="./assets/css/main.css">
+</head>
+<body>
+  <main class="page-wrapper">
+    <div class="container">
+      <section class="card state-card" aria-labelledby="closed-title">
+        <div class="state-icon state-icon--neutral" aria-hidden="true">&#128274;</div>
+        <span id="closed-organizer" class="badge"></span>
+        <h1 id="closed-title" class="state-card__title">Pendaftaran Telah Ditutup</h1>
+        <p id="closed-message" class="state-card__message">
+          Mohon maaf, periode pendaftaran telah berakhir atau kuota peserta telah terpenuhi.
+        </p>
+
+        <footer class="form-footer">
+          <p id="closed-contact-label" class="form-footer__hint">Informasi lebih lanjut:</p>
+          <p id="closed-contact" class="form-footer__contact"></p>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { FORM_CONFIG } from './assets/js/config.js';
+
+    function initClosedPage() {
+      const status = FORM_CONFIG.status || {};
+      const meta = FORM_CONFIG.metadata || {};
+
+      const titleText = status.closedTitle || 'Pendaftaran Telah Ditutup';
+      document.title = `${titleText} - ${meta.title || 'Formulir'}`;
+
+      const titleEl = document.getElementById('closed-title');
+      titleEl.textContent = titleText;
+
+      const msgEl = document.getElementById('closed-message');
+      msgEl.textContent =
+        status.closedMessage ||
+        'Mohon maaf, periode pendaftaran telah berakhir atau kuota peserta telah terpenuhi.';
+
+      const organizerEl = document.getElementById('closed-organizer');
+      if (meta.organizer) {
+        organizerEl.textContent = meta.organizer;
+      } else {
+        organizerEl.hidden = true;
+      }
+
+      const contactEl = document.getElementById('closed-contact');
+      const contactLabelEl = document.getElementById('closed-contact-label');
+      if (meta.contactInfo) {
+        contactEl.textContent = meta.contactInfo;
+      } else {
+        contactLabelEl.hidden = true;
+      }
+    }
+
+    initClosedPage();
+  </script>
+</body>
+</html>
