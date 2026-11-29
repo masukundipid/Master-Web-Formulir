@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <title>Formulir Pendaftaran</title>
+  <link rel="stylesheet" href="./assets/css/reset.css">
+  <link rel="stylesheet" href="./assets/css/tokens.css">
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <script type="module" src="./assets/js/form-builder.js"></script>
+</head>
+<body>
+  <!-- Banner Peringatan In-App Browser (WhatsApp, Instagram, TikTok, Telegram, Facebook) -->
+  <aside id="inapp-banner" class="inapp-banner" role="alert" hidden>
+    <div class="inapp-banner__inner">
+      <div class="inapp-banner__content">
+        <strong id="inapp-banner-title" class="inapp-banner__title">Buka di Peramban Utama</strong>
+        <p id="inapp-banner-text" class="inapp-banner__text">
+          Anda membuka tautan ini melalui peramban bawaan aplikasi. Untuk kelancaran unggah foto, disarankan membuka halaman ini di Chrome atau Safari.
+        </p>
+      </div>
+      <div class="inapp-banner__actions">
+        <button type="button" id="btn-copy-link" class="btn btn--sm btn--outline">Salin Tautan</button>
+        <button type="button" id="btn-dismiss-banner" class="btn-icon" aria-label="Tutup pemberitahuan">&times;</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="page-wrapper">
+    <div class="container">
+      <!-- Kartu Utama Formulir -->
+      <article id="form-card" class="card" hidden>
+        <!-- Header Acara -->
+        <header class="form-header">
+          <span id="form-organizer" class="badge"></span>
+          <h1 id="form-title" class="form-header__title">Memuat Formulir...</h1>
+          <p id="form-subtitle" class="form-header__subtitle"></p>
+        </header>
+
+        <!-- Pemberitahuan Pemulihan Draf (jika kembali dari gagal.html) -->
+        <div id="draft-notice" class="alert alert--info" role="status" hidden>
+          <span id="draft-notice-text">Isian teks Anda sebelumnya telah dipulihkan. Silakan periksa kembali dan unggah ulang lampiran jika diperlukan.</span>
+        </div>
+
+        <!-- Ringkasan Galat Validasi Global -->
+        <div id="form-error-summary" class="alert alert--danger" role="alert" hidden></div>
+
+        <!-- Formulir Utama -->
+        <form id="registration-form" novalidate>
+          <!-- Kontainer Kolom Dinamis dari config.js -->
+          <div id="dynamic-fields-container" class="form-fields"></div>
+
+          <!-- Blok Pembayaran QRIS Statis -->
+          <section id="payment-section" class="payment-box" aria-labelledby="payment-heading" hidden>
+            <div class="payment-box__header">
+              <h2 id="payment-heading" class="payment-box__title">Informasi Pembayaran</h2>
+              <span id="payment-amount" class="payment-box__amount"></span>
+            </div>
+            <p id="payment-merchant" class="payment-box__merchant"></p>
+            <div id="qris-image-wrapper" class="payment-box__qris"></div>
+            <p id="payment-instructions" class="payment-box__instructions"></p>
+          </section>
+
+          <!-- Blok Unggah Bukti / Lampiran Gambar -->
+          <section id="upload-section" class="upload-box" aria-labelledby="upload-heading" hidden>
+            <label id="upload-heading" for="file-input" class="form-label">
+              <span id="upload-label-text">Unggah Lampiran</span>
+              <span id="upload-required-mark" class="required-mark" aria-hidden="true" hidden>*</span>
+            </label>
+            <p id="upload-helper-text" class="form-helper"></p>
+
+            <div id="upload-dropzone" class="upload-dropzone">
+              <input
+                type="file"
+                id="file-input"
+                name="attachment"
+                class="upload-dropzone__input"
+                accept="image/jpeg,image/png,image/webp"
+              >
+              <div class="upload-dropzone__prompt">
+                <span class="upload-dropzone__cta">Pilih Gambar dari Galeri atau Kamera</span>
+                <span class="upload-dropzone__sub">JPG, PNG, atau WebP (Maks. 5 MB)</span>
+              </div>
+            </div>
+
+            <!-- Indikator Status Kompresi & Pratinjau Gambar -->
+            <div id="upload-status" class="upload-status" aria-live="polite" hidden></div>
+            <div id="upload-preview-container" class="upload-preview" hidden>
+              <img id="upload-preview-img" class="upload-preview__img" alt="Pratinjau gambar unggahan">
+              <div class="upload-preview__meta">
+                <span id="upload-file-info" class="upload-preview__info"></span>
+                <button type="button" id="btn-remove-file" class="btn btn--sm btn--danger-ghost">Hapus Gambar</button>
+              </div>
+            </div>
+
+            <p id="upload-error" class="field-error" role="alert" hidden></p>
+          </section>
+
+          <!-- Aksi Pengiriman -->
+          <div class="form-actions">
+            <button type="submit" id="btn-submit" class="btn btn--primary btn--block">
+              <span id="btn-submit-spinner" class="spinner" aria-hidden="true" hidden></span>
+              <span id="btn-submit-text">Kirim Pendaftaran</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Footer Kontak Penyelenggara -->
+        <footer class="form-footer">
+          <p id="form-contact" class="form-footer__contact"></p>
+        </footer>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
