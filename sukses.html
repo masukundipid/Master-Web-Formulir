@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pendaftaran Berhasil</title>
+  <link rel="stylesheet" href="./assets/css/reset.css">
+  <link rel="stylesheet" href="./assets/css/tokens.css">
+  <link rel="stylesheet" href="./assets/css/main.css">
+</head>
+<body>
+  <main class="page-wrapper">
+    <div class="container">
+      <section class="card state-card" aria-labelledby="success-title">
+        <div class="state-icon state-icon--success" aria-hidden="true">&#10003;</div>
+        <h1 id="success-title" class="state-card__title">Pendaftaran Berhasil</h1>
+        <p id="success-message" class="state-card__message"></p>
+
+        <!-- Ringkasan Transaksi dari sessionStorage (mwf_tx_state) -->
+        <dl id="tx-summary" class="summary-list" hidden></dl>
+
+        <!-- Tautan Tindak Lanjut (mis. Grup WhatsApp) -->
+        <div id="followup-wrapper" class="state-card__actions" hidden>
+          <a id="followup-link" class="btn btn--primary btn--block" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+
+        <div class="state-card__secondary">
+          <a href="./index.html" class="btn btn--outline btn--block">Kembali ke Halaman Formulir</a>
+        </div>
+
+        <footer class="form-footer">
+          <p id="success-contact" class="form-footer__contact"></p>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { FORM_CONFIG } from './assets/js/config.js';
+
+    const TX_STATE_KEY = 'mwf_tx_state';
+
+    function isSafeHttpUrl(url) {
+      if (typeof url !== 'string' || !url.trim()) return false;
+      try {
+        const parsed = new URL(url, window.location.origin);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
+    function appendSummaryRow(container, termText, detailText) {
+      const dt = document.createElement('dt');
+      dt.className = 'summary-list__term';
+      dt.textContent = termText;
+
+      const dd = document.createElement('dd');
+      dd.className = 'summary-list__detail';
+      dd.textContent = detailText;
+
+      container.appendChild(dt);
+      container.appendChild(dd);
+    }
+
+    function initSuccessPage() {
+      const meta = FORM_CONFIG.metadata || {};
+      document.title = `Pendaftaran Berhasil - ${meta.title || 'Formulir'}`;
+
+      const msgEl = document.getElementById('success-message');
+      msgEl.textContent = meta.successMessage || 'Data pendaftaran Anda telah berhasil tercatat di sistem kami.';
+
+      const contactEl = document.getElementById('success-contact');
+      if (meta.contactInfo) {
+        contactEl.textContent = meta.contactInfo;
+      }
+
+      // Render tautan tindak lanjut jika valid
+      if (isSafeHttpUrl(meta.followUpLink)) {
+        const wrapper = document.getElementById('followup-wrapper');
+        const linkEl = document.getElementById('followup-link');
+        linkEl.href = meta.followUpLink;
+        linkEl.textContent = meta.followUpLabel || 'Lanjutkan ke Tautan Informasi';
+        wrapper.hidden = false;
+      }
+
+      // Baca & hapus state transaksi dari sessionStorage
+      try {
+        const rawState = window.sessionStorage.getItem(TX_STATE_KEY);
+        if (rawState) {
+          window.sessionStorage.removeItem(TX_STATE_KEY);
+          const state = JSON.parse(rawState);
+
+          if (state && typeof state === 'object') {
+            const summaryEl = document.getElementById('tx-summary');
+            let hasRows = false;
+
+            if (state.registrationId) {
+              appendSummaryRow(summaryEl, 'ID Registrasi', String(state.registrationId));
+              hasRows = true;
+            }
+            if (state.applicantName) {
+              appendSummaryRow(summaryEl, 'Nama Pendaftar', String(state.applicantName));
+              hasRows = true;
+            }
+            if (state.submittedAt) {
+              const formattedDate = new Date(state.submittedAt).toLocaleString('id-ID', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+              });
+              appendSummaryRow(summaryEl, 'Waktu Tercatat', formattedDate);
+              hasRows = true;
+            }
+            if (typeof state.hasAttachment === 'boolean') {
+              appendSummaryRow(
+                summaryEl,
+                'Lampiran Bukti',
+                state.hasAttachment ? 'Terunggah' : 'Tidak ada lampiran'
+              );
+              hasRows = true;
+            }
+
+            if (hasRows) {
+              summaryEl.hidden = false;
+            }
+          }
+        }
+      } catch {
+        // Abaikan jika sessionStorage tidak tersedia atau JSON rusak; pesan umum tetap tampil
+      }
+    }
+
+    initSuccessPage();
+  </script>
+</body>
+</html>
