@@ -33,7 +33,7 @@ export const FORM_CONFIG = {
 
   // Konfigurasi endpoint Google Apps Script (/exec)
   api: {
-    endpointUrl: 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec',
+    endpointUrl: 'https://script.google.com/macros/s/AKfycbwN0rh-k5h8UMpVTjl7vgZR_i-f8g6zS3sb9oDlhcaLSwu3Q29f6xFRPOvz3-jbpPfgxQ/exec',
     timeoutMs: 25000
   },
 
@@ -43,8 +43,8 @@ export const FORM_CONFIG = {
     amount: 50000,
     formattedAmount: 'Rp 50.000',
     merchantName: 'PANITIA SEMINAR NASIONAL',
-    qrisImagePath: './assets/img/qris-statis.png',
-    instructions: 'Pindai kode QRIS di atas menggunakan aplikasi m-Banking atau e-Wallet, lalu unggah tangkapan layar bukti transfer.'
+    qrisImagePath: './assets/img/qris-statis.webp',
+    instructions: 'Pindai kode QRIS di atas menggunakan aplikasi m-Banking atau e-Wallet, lalu unggah tangkapan layar bukti pembayaran.'
   },
 
   // Pengaturan unggah gambar & parameter kompresi sisi klien
